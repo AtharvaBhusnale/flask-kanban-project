@@ -1,0 +1,123 @@
+{% extends "base.html" %} {% block title %}{{ project.name }}{% endblock %} {%
+block content %}
+<style>
+    .board {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+    }
+    .column {
+        width: 32%;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        padding: 10px;
+        background: #f9f9f9;
+        min-height: 400px;
+    }
+    .column h2 {
+        text-align: center;
+        border-bottom: 2px solid #eee;
+        padding-bottom: 10px;
+        margin-top: 0;
+    }
+    .task {
+        background: #fff;
+        border: 1px solid #ddd;
+        padding: 10px;
+        margin-top: 10px;
+        border-radius: 3px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    .task p {
+        margin: 0 0 10px 0;
+    }
+    .task-links a {
+        font-size: 0.9em;
+        margin-right: 8px;
+        text-decoration: none;
+        color: #007bff;
+    }
+    .task-links a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<h1>Kanban Board: {{ project.name }}</h1>
+<p><a href="{{ url_for('dashboard') }}">&larr; Back to Dashboard</a></p>
+
+<form
+    action="{{ url_for('add_task', project_id=project.id) }}"
+    method="post"
+    style="
+        text-align: center;
+        margin: 20px 0;
+        background: #f0f0f0;
+        padding: 15px;
+        border-radius: 5px;
+    "
+>
+    <input
+        type="text"
+        name="task_content"
+        placeholder="New Task Content"
+        required
+        size="40"
+    />
+    <input type="submit" value="Add New Task" />
+</form>
+
+<div class="board">
+    <div class="column" id="todo-col">
+        <h2>To Do</h2>
+        {% for task in tasks_todo %}
+        <div class="task" data-task-id="{{ task.id }}">
+            <p>{{ task.content }}</p>
+            <div class="task-links">
+                <a
+                    href="{{ url_for('move_task', task_id=task.id, new_status='in_progress') }}"
+                    >➡️ Start</a
+                >
+                <a
+                    href="{{ url_for('move_task', task_id=task.id, new_status='done') }}"
+                    >✅ Finish</a
+                >
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="column" id="inprogress-col">
+        <h2>In Progress</h2>
+        {% for task in tasks_in_progress %}
+        <div class="task" data-task-id="{{ task.id }}">
+            <p>{{ task.content }}</p>
+            <div class="task-links">
+                <a
+                    href="{{ url_for('move_task', task_id=task.id, new_status='todo') }}"
+                    >⬅️ To Do</a
+                >
+                <a
+                    href="{{ url_for('move_task', task_id=task.id, new_status='done') }}"
+                    >✅ Finish</a
+                >
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="column" id="done-col">
+        <h2>Done</h2>
+        {% for task in tasks_done %}
+        <div class="task" data-task-id="{{ task.id }}">
+            <p>{{ task.content }}</p>
+            <div class="task-links">
+                <a
+                    href="{{ url_for('move_task', task_id=task.id, new_status='in_progress') }}"
+                    >⬅️ In Progress</a
+                >
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
